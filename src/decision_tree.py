@@ -37,7 +37,11 @@ def entropy(y, n_classes):
 
     Une classe absente ne contribue pas ; l'entropie d'un tableau vide vaut 0.0.
     """
-    raise NotImplementedError("entropy")
+    if len(y) == 0:
+        return 0.0
+    proportions = np.bincount(y, minlength=n_classes) / len(y)
+    proportions = proportions[proportions > 0]
+    return float(-np.sum(proportions * np.log2(proportions)))
 
 
 def information_gain(y, mask, n_classes):
