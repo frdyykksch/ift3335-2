@@ -54,8 +54,12 @@ def information_gain(y, mask, n_classes):
 
     Si un des deux côtés est vide, le gain vaut 0.0.
     """
-    raise NotImplementedError("information_gain")
-
+    y_gauche , y_droite = y[mask], y[~mask]
+    n, n_gauche, n_droite = len(y), len(y_gauche), len(y_droite)
+    if n_gauche == 0 or n_droite == 0:
+        return 0.0
+    reste = (n_gauche / n) * entropy(y_gauche, n_classes) + (n_droite / n) * entropy(n_droite, n_classes)
+    return float(entropy(y, n_classes) - reste)
 
 def best_split(X, y, n_classes):
     """Coupure  X[:, j] <= t  de plus grand IG, parmi toutes les colonnes j et
@@ -65,7 +69,16 @@ def best_split(X, y, n_classes):
     À gain égal (à 1e-12 près), la première dans l'ordre des colonnes puis des
     seuils. Si aucun gain ne dépasse 1e-12 : (None, None, 0.0).
     """
-    raise NotImplementedError("best_split")
+    meilleur_attribut, meilleur_seuil, meilleur_gain = None, None, 0.0
+    for j in range(X.shape[1]):
+        colonne = X[:, j]
+        for seuil in candidate_thresholds(colonne):
+            gain = information_gain(y, colonne <= seuil, n_classes)
+            if gain > meilleur_gain + 1e-12:
+                meilleur_attribut, meilleur_seuil, meilleur_gain = j, float(seuil), gain
+    if meilleur_attribut is None:
+        return None, None, 0.0
+    return int(meilleur_attribut), meilleur_seuil, float(meilleur_gain)
 
 
 def build_tree(X, y, n_classes, max_depth, min_samples_split=2, depth=0):
