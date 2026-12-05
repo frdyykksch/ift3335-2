@@ -95,7 +95,25 @@ def build_tree(X, y, n_classes, max_depth, min_samples_split=2, depth=0):
     "label" d'une feuille : la classe majoritaire (à égalité, le plus petit
     numéro). Sinon, "left" reçoit les exemples où X[:, feature] <= threshold.
     """
-    raise NotImplementedError("build_tree")
+    counts = np.bincount(y, minlength=n_classes)
+    feuille = {"leaf": True, "label": int(np.argmax(counts)), "counts":counts}
+
+    if depth >= max_depth or len(y) < min_samples_split or np.count_nonzero(counts) <= 1:
+        return feuille
+
+    attribut, seuil, gain = best_split(X, y, n_classes)
+    if attribut is None:
+        return feuille
+
+    gauche = X[:, attribut] <= seuil
+    return {
+        "leaf": False,
+        "feature": attribut,
+        "threshold": seuil,
+        "counts": counts,
+        "left": build_tree(X[gauche], y[gauche], n_classes, max_depth, min_samples_split, depth + 1),
+        "right": build_tree(X[~gauche], y[~gauche], n_classes, max_depth, min_samples_split, depth + 1)
+    }
 
 
 def predict(tree, X):
