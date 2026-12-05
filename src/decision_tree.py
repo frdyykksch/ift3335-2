@@ -119,4 +119,10 @@ def build_tree(X, y, n_classes, max_depth, min_samples_split=2, depth=0):
 def predict(tree, X):
     """Classe prédite pour chaque ligne de X : le "label" de la feuille
     atteinte. Renvoie un tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
+    predictions = np.empty(len(X), dtype=int)
+    for i, x in enumerate(X):
+        noeud = tree
+        while not noeud["leaf"]:
+            noeud = noeud["left"] if x[noeud["feature"]] <= noeud["threshold"] else noeud["right"]
+        predictions[i] = noeud["label"]
+    return predictions
