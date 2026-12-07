@@ -35,15 +35,33 @@ def fit_multinomial(X, y, n_classes, alpha=1.0):
     N_cj : somme de la colonne j sur les exemples de la classe c.
     N_c  : somme de toutes les colonnes sur ces mêmes exemples.
     """
-    raise NotImplementedError("fit_multinomial")
+    n, d = X.shape
+    log_prior = np.zeros(n_classes)
+    log_likelihood = np.zeros((n_classes, d))
 
+    for c in range(n_classes):
+        X_c = X[y == c]
+        n_c = X_c.shape[0]
+        N_cj = X_c.sum(axis=0)
+        N_c = N_cj.sum()
+
+        log_prior[c] = np.log(n_c / n)
+        log_likelihood[c] = np.log((N_cj + alpha) / (N_c + alpha * d))
+    
+    return (log_prior, log_likelihood)
 
 def joint_log_likelihood_multinomial(X, log_prior, log_likelihood):
     """Score de chaque classe pour chaque exemple, de forme (n, n_classes).
 
       jll[i, c] = log_prior[c] + somme_j X[i, j] * log_likelihood[c, j]
     """
-    raise NotImplementedError("joint_log_likelihood_multinomial")
+    n, n_classes = X.shape[0], log_prior.shape[0]
+    jll = np.zeros((n, n_classes))
+    for i in range(n):
+      for c in range(n_classes):
+        jll[i, c] = log_prior[c] + np.sum(X[i]*log_likelihood[c])
+    return jll
+    # return X@log_likelihood.T + log_prior # not so sure..
 
 
 # ---------------------------------------------------------------------------
@@ -85,7 +103,7 @@ def joint_log_likelihood_gaussian(X, log_prior, mean, var):
 
 def predict(jll):
     """Classe de score maximal pour chaque exemple. Tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
+    return np.argmax(jll, axis=1)
 
 
 def predict_proba(jll):
@@ -96,4 +114,8 @@ def predict_proba(jll):
     ATTENTION : le résultat doit rester juste pour des scores de l'ordre de
     -2000, où np.exp vaut 0.0.
     """
-    raise NotImplementedError("predict_proba")
+    proba = np.zeros_like(jll, dtype=float)
+    for i in range(jll.shape[0]):
+        scores = jll[i] - jll[i].max() # handle overflow
+        proba[i] = np.exp(scores)/np.exp(scores).sum()
+    return proba

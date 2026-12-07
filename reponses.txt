@@ -8,7 +8,8 @@
 
 Prénom, Nom et Matricule de chaque membre de l'équipe :
 
-
+Frederik Kockisch, 20377579
+Jean-Nicolas Beaulieu, 20156119
 
 ============================================================================
  PARTIE 1 - Choix et justification (15 points)
@@ -21,28 +22,46 @@ Prénom, Nom et Matricule de chaque membre de l'équipe :
 ----------------------------------------------------------------------------
 Question 1.1 (5 points) - Scénario S1 : filtre de pourriels SMS
 
-Modèle retenu :
+Modèle retenu : Naive Bayes
 
 Justification et limite :
-
+Le modèle Naive Bayes fonctionne avec des probabilités conitionnelles. 
+Il sera donc intéressant de voir la probabilité de voir un mot dans un courriel/pourriel.
+Il n'y a probablement pas de caractéristiques intrinsèques (e.g. nombre de majuscules, 
+ponctuation, etc.) à un SMS qui pourraîent être analysés pour prédire le type du message.
+De plus, il y a très peu d'exemples ce qui fonctionne bien avec un modèle probabiliste. 
+Un MLP pourraît éventuellement fonctionner mais le sur-apprentissage ou l'introduction
+de biais peuvent facilement piéger le modèle (e.g. si le message contient une somme d'argent ou des "!!!",
+le message sera probablement flag dans la grande partie des cas comme pourriel). 
+Un modèle probabiliste est probablement plus simple et efficace dans ce cas.
 
 
 ----------------------------------------------------------------------------
 Question 1.2 (5 points) - Scénario S2 : demandes d'admission en garderie
 
-Modèle retenu :
+Modèle retenu : Decision Tree
 
-Justification et limite :
-
+Justification et limite : 
+On donne un jeu de données contenant des attributs liés à l'enfant. En réalité, il serait intéressant
+pour une garderie d'admettre un enfant si des conditions stricte de famille sont requises. Un arbre de décision
+trace bien les frontières entre "oui" et "non" et ajuste bien les seuils. De plus, c'est un modèle lisible, 
+ce qui est un avantage pour donner une explication à la famille et pour, par exemple, faire des exceptions
+à la main si une condition peu importante n'est pas remplie. Néanmoins, l'arbre de décision doit capter toutes les 
+combinaisons des caractéristiques. Avec 8 attributs, dont des attributs vagues et éventuellement lourds tels que
+"form" (structure familiale) ou "finance" (situation financière) peuvent rendre l'arbre trop profond et finalement
+lent en exécution.
 
 
 ----------------------------------------------------------------------------
 Question 1.3 (5 points) - Scénario S3 : contrôle de qualité par capteurs
 
-Modèle retenu :
+Modèle retenu : MLP
 
 Justification et limite :
-
+Un MLP peut facilement s'ajuster sur une exténsion du nombre de capteurs. En tant que réseau de neurones,
+chaque neurone caché calcule une valeur à partir d'une combinaison de capteurs : pour étendre le système, il suffit 
+d'ajouter la mesure d'un nouveau capteur. Ce calcul permet aussi au modèle de ne pas favoriser une mesure.
+Néanmoins, le MLP nécessite d'une grande quantité de données à l'entraînement.
 
 
 ============================================================================
@@ -54,43 +73,70 @@ Justification et limite :
 ----------------------------------------------------------------------------
 Question 3.1 (7 points) - Scénario S1
 
-(a) Résultats - exactitude en entraînement, en validation et en test :
+(a) Résultats - exactitude en entraînement, en validation et en test : 
+entraînement: 0.99 , validation: 0.978, test: 0.9709
 
 (b) Ce que le modèle a appris (3 points) :
+Les mots indiquant un message en faveur de messages légitimes sont "me", "my", "i" et des liaisons comme
+"but", "then" ... Néanmoins, on retrouve aussi des parasites "lt", "gt" : des mots dû au formattage (très probablement) html.
+En html on encode < et > par &lt; et &gt; pour "less than" et "greater than".   
+Les mots en faveur de messages spams sont "tone", "16", "nokia", "urgent", "prize", "claim", etc. qui sont des termes commerciaux.
+On retrouve "prize" et "claim" dans un mail typique de phishing. 
 
 (c) Erreurs (2 points)
-    - Classe sur laquelle le modèle se trompe le plus :
+    - Classe sur laquelle le modèle se trompe le plus : 
+    sur "spam" avec une exactitude de 82.23% (contre 99.42% en "ham")
 
-    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre : 
+    ni l'un ni l'autre, 99% en entraînement, 97.1% en test 
 
-    - Hypothèse ou limite du modèle qui explique ces erreurs :
+    - Hypothèse ou limite du modèle qui explique ces erreurs : 
+    Le modèle n'a vu qu'une quarantaine de pourriels. P(mot|"spam") est encore mal estimée.
+    Le vocabulaire de 800 mots provient surtout des messages légitimes. Des nouveaux mots dans un spam sont problématiques.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+    Oui, 97.1% en test contre 86.4% pour un filtre qui prédirait toujours "ham".
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-
+    Un MLP aurait plus de 50 000 poids avec 300 exemples sur une seule couche et serait très probablement en sur-apprentissage. 
 
 
 ----------------------------------------------------------------------------
 Question 3.2 (7 points) - Scénario S2
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+entraînement: 0.9951, validation: 0.9849, test: 0.9911
 
 (b) Ce que le modèle a appris (3 points) :
+Les trois premières questions de l'arbre sont :
+1. "la santé de l'enfant est-elle non recommandée?", si oui : not_recom
+2. sinon : "la garderie actuelle est-elle très critique?", 
+3. si oui : "la santé est-elle prioritaire?", sinon : "est-elle critique?"
+C'est plausbile, on prioriserai des enfants en mauvaises conditions et santé. 
+L'arbre contient 365 noeuds et 183 feuilles de profondeur maximale 12 : c'est grand et lourd.
+Un attribut à k valeurs peut demander k-1 questions.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
-
+    very_recom : 0.
+    
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+    ni l'un ni l'autre, 99.5% en entraînement, 99.1% en test
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+    very_recom n'a que 198 exemples d'entraînement, répartis dans de petites
+    feuilles. Les données sont propres, sans valeurs aberrantes, les 0,5 % d'erreurs en
+    entraînement viennent alors de la limite de profondeur, qui laisse des
+    feuilles impures.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+    Oui, 99.5% en entraînement et 99.1% en test. Les not_recom s'expliquent par la première question.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-
+    Naive Bayes aurait été moins bien. On ne peut pas supposer les attributs indépendants sachant la classe.
+    Si l'on le fait, on ne peut pas donner d'importance à un attribut (e.g. santé).
 
 
 ----------------------------------------------------------------------------

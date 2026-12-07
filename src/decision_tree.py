@@ -58,7 +58,7 @@ def information_gain(y, mask, n_classes):
     n, n_gauche, n_droite = len(y), len(y_gauche), len(y_droite)
     if n_gauche == 0 or n_droite == 0:
         return 0.0
-    reste = (n_gauche / n) * entropy(y_gauche, n_classes) + (n_droite / n) * entropy(n_droite, n_classes)
+    reste = (n_gauche / n) * entropy(y_gauche, n_classes) + (n_droite / n) * entropy(y_droite, n_classes)
     return float(entropy(y, n_classes) - reste)
 
 def best_split(X, y, n_classes):

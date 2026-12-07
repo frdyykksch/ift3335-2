@@ -32,8 +32,7 @@ def init_params(layer_sizes, rng):
 
 def relu(Z):
     """Activation des couches cachées : max(0, z) pour chaque élément de Z."""
-    raise NotImplementedError("relu")
-
+    return np.maximum(0, Z) # works on on 2d arr
 
 def softmax(Z):
     """Activation de la sortie : chaque ligne de Z (n, K) devient des probabilités.
@@ -43,8 +42,11 @@ def softmax(Z):
     ATTENTION : le résultat doit rester juste pour des valeurs de l'ordre de
     1000, où np.exp déborde.
     """
-    raise NotImplementedError("softmax")
-
+    probs = np.zeros_like(Z, dtype=float)
+    for i in range(Z.shape[0]):
+        z = Z[i] - Z[i].max() # hadnle overflow
+        probs[i] = np.exp(z)/np.exp(z).sum()
+    return probs
 
 def forward(params, X):
     """Propagation avant. Renvoie (probs, cache).
@@ -54,8 +56,15 @@ def forward(params, X):
           cache["A"][0] = X ;  cache["A"][i + 1] = sortie de la couche i
           cache["Z"][i] = Z de la couche i, avant activation
     """
-    raise NotImplementedError("forward")
-
+    cache = {"A": [X], "Z": []}
+    A = X
+    last_layer = len(params) - 1
+    for i, (W, b) in enumerate(params):
+        Z = A@W + b
+        A = softmax(Z) if i == last_layer else relu(Z)
+        cache["Z"].append(Z)
+        cache["A"].append(A)
+    return (A, cache)
 
 def cross_entropy(probs, y):
     """Entropie croisée moyenne sur le lot. Renvoie un float.
@@ -65,8 +74,8 @@ def cross_entropy(probs, y):
     y : vraie classe de chaque exemple, tableau (n,) d'entiers.
     Une probabilité inférieure à 1e-12 compte comme 1e-12 (jamais de log(0)).
     """
-    raise NotImplementedError("cross_entropy")
-
+    n = y.shape[0]
+    return float(-np.mean(np.log(np.maximum(probs[np.arange(n), y], 1e-12)))) # np.maximum works on arr not max
 
 def backward(params, cache, y):
     """Rétropropagation : gradient de la perte moyenne par rapport à chaque
@@ -77,8 +86,20 @@ def backward(params, cache, y):
 
     Ne modifie ni cache ni params.
     """
-    raise NotImplementedError("backward")
+    probs = cache["A"][-1]
+    n = y.shape[0]
+    Y = np.zeros_like(probs)
+    Y[np.arange(n), y] = 1
+    delta = (probs - Y)/n
 
+    grads = [None]*len(params)
+    for i in reversed(range(len(params))):
+        W, _ = params[i]
+        A_prev = cache["A"][i]
+        grads[i] = (A_prev.T@delta, delta.sum(axis=0))
+        if i > 0:
+            delta = (delta@W.T)*(cache["Z"][i - 1] > 0)
+    return grads
 
 def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
     """Entraînement par descente de gradient stochastique : à chaque époque,
@@ -97,4 +118,5 @@ def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
 
 def predict(params, X):
     """Classe la plus probable pour chaque ligne de X. Tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
+    probs, _ = forward(params, X)
+    return np.argmax(probs, axis=1)
