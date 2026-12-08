@@ -143,20 +143,33 @@ Un attribut à k valeurs peut demander k-1 questions.
 Question 3.3 (7 points) - Scénario S3
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+entraînement: 0.9794 
+validation: 0.9633
+test: 0.9617
 
 (b) Ce que le modèle a appris (3 points) :
+La perte chute rapidement durant les 50 premières époques. Elle continue ensuite à diminuer jusqu'à se stabiliser 
+vers l'époque 150, ce qui montre que le réseau a terminé son apprentissage. Les deux courbes restent collées jusqu'à 
+l'époque 100, puis un petit écart apparaît vers la fin. Les pics observés viennent de la descente de gradient stochastique. 
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+        defaut_A avec une exactitude de 94.76%
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+        ni l'un ni l'autre, 97.9% en entraînement et 96.2% en test. Le léger écart et celui des pertes indiquent un début de surapprentissage.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+        Les erreurs se situent où les bras de la spirale se rapprochent, surtout au centre. Le MLP approxime la frontière courbe par des morceaux 
+        de ReLU, et il a peu d'exemples dans ces zones étroites pour bien placer la frontière.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+        Oui, 96.2% en test contre 33% pour un choix au hasard entre trois classes équilibrées.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-
+        On choisit l'arbre de décision. Il aurait été moins adapté à ce problème car chaque question porte sur un seul capteur, donc la frontière est 
+        composée de segments parallèles aux axes. Pour suivre une frontière courbe qui dépend de plusieurs capteurs corrélés, il faudrait faire beaucoup 
+        de coupures. L'arbre devrait donc être très profond ce qui augmenterait le risque de surapprentissage.
 
 
