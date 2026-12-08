@@ -113,7 +113,23 @@ def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
       history["train_loss"] : perte sur tout (X, y) à la fin de chaque époque
       history["val_loss"]   : idem sur (X_val, y_val) ; vide si X_val est None
     """
-    raise NotImplementedError("train")
+    params = [(W.copy(), b.copy()) for W, b in params]
+    history = {"train_loss": [], "val_loss": []}
+    n = X.shape[0]
+
+    for _ in range(epochs):
+        ordre = rng.permutation(n)
+        for debut in range(0, n, batch_size):
+            lot = ordre[debut:debut + batch_size]
+            _, cache = forward(params, X[lot])
+            grads = backward(params, cache, y[lot])
+            params = [(W - lr * dW, b - lr * db) for (W, b), (dW, db) in zip(params, grads)]
+
+        history["train_loss"].append(cross_entropy(forward(params, X)[0], y))
+        if X_val is not None:
+            history["val_loss"].append(cross_entropy(forward(params, X_val)[0], y_val))
+
+    return params, history
 
 
 def predict(params, X):
